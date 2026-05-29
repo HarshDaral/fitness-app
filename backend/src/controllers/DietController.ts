@@ -22,7 +22,7 @@ export class DietController {
         message: `Retrieved ${plans.length} diet plans`
       });
     } catch (error) {
-      next(createError(500, `Failed to retrieve diet plans: ${error}`));
+      next(createError(`Failed to retrieve diet plans: ${error}`, 500));
     }
   });
 
@@ -30,13 +30,12 @@ export class DietController {
     const userId = req.user!.uid;
     const { personalMetrics, planType, duration, restrictions, preferences } = req.body;
 
-    // Validate required fields
     if (!personalMetrics || !planType) {
-      return next(createError(400, 'Personal metrics and plan type are required'));
+      return next(createError('Personal metrics and plan type are required', 400));
     }
 
     if (!['weight_loss', 'muscle_gain', 'maintenance', 'endurance'].includes(planType)) {
-      return next(createError(400, 'Invalid plan type'));
+      return next(createError('Invalid plan type', 400));
     }
 
     try {
@@ -44,7 +43,7 @@ export class DietController {
         userId,
         personalMetrics,
         planType,
-        duration: duration || 7, // Default to 7 days
+        duration: duration || 7,
         restrictions: restrictions || [],
         preferences
       };
@@ -58,23 +57,23 @@ export class DietController {
         message: 'Diet plan generated successfully'
       });
     } catch (error) {
-      next(createError(500, `Failed to generate diet plan: ${error}`));
+      next(createError(`Failed to generate diet plan: ${error}`, 500));
     }
   });
 
   getDietPlan = asyncHandler(async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const userId = req.user!.uid;
-    const { planId } = req.params;
+    const planId = req.params.planId as string;
 
     if (!planId) {
-      return next(createError(400, 'Plan ID is required'));
+      return next(createError('Plan ID is required', 400));
     }
 
     try {
       const plan = await this.dietPlanService.getDietPlan(planId, userId);
       
       if (!plan) {
-        return next(createError(404, 'Diet plan not found'));
+        return next(createError('Diet plan not found', 404));
       }
 
       res.status(200).json({ 
@@ -83,17 +82,17 @@ export class DietController {
         message: 'Diet plan retrieved successfully'
       });
     } catch (error) {
-      next(createError(500, `Failed to retrieve diet plan: ${error}`));
+      next(createError(`Failed to retrieve diet plan: ${error}`, 500));
     }
   });
 
   updateDietPlan = asyncHandler(async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const userId = req.user!.uid;
-    const { planId } = req.params;
+    const planId = req.params.planId as string;
     const updates = req.body;
 
     if (!planId) {
-      return next(createError(400, 'Plan ID is required'));
+      return next(createError('Plan ID is required', 400));
     }
 
     try {
@@ -105,16 +104,16 @@ export class DietController {
         message: 'Diet plan updated successfully'
       });
     } catch (error) {
-      next(createError(500, `Failed to update diet plan: ${error}`));
+      next(createError(`Failed to update diet plan: ${error}`, 500));
     }
   });
 
   deleteDietPlan = asyncHandler(async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const userId = req.user!.uid;
-    const { planId } = req.params;
+    const planId = req.params.planId as string;
 
     if (!planId) {
-      return next(createError(400, 'Plan ID is required'));
+      return next(createError('Plan ID is required', 400));
     }
 
     try {
@@ -125,23 +124,23 @@ export class DietController {
         message: 'Diet plan deleted successfully'
       });
     } catch (error) {
-      next(createError(500, `Failed to delete diet plan: ${error}`));
+      next(createError(`Failed to delete diet plan: ${error}`, 500));
     }
   });
 
   getPlanMeals = asyncHandler(async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const userId = req.user!.uid;
-    const { planId } = req.params;
+    const planId = req.params.planId as string;
 
     if (!planId) {
-      return next(createError(400, 'Plan ID is required'));
+      return next(createError('Plan ID is required', 400));
     }
 
     try {
       const plan = await this.dietPlanService.getDietPlan(planId, userId);
       
       if (!plan) {
-        return next(createError(404, 'Diet plan not found'));
+        return next(createError('Diet plan not found', 404));
       }
 
       res.status(200).json({ 
@@ -150,32 +149,32 @@ export class DietController {
         message: 'Plan meals retrieved successfully'
       });
     } catch (error) {
-      next(createError(500, `Failed to retrieve plan meals: ${error}`));
+      next(createError(`Failed to retrieve plan meals: ${error}`, 500));
     }
   });
 
   updateDayMeals = asyncHandler(async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const userId = req.user!.uid;
-    const { planId, day } = req.params;
+    const planId = req.params.planId as string;
+    const day = req.params.day as string;
     const { meals } = req.body;
 
     if (!planId || !day) {
-      return next(createError(400, 'Plan ID and day are required'));
+      return next(createError('Plan ID and day are required', 400));
     }
 
     const dayNumber = parseInt(day);
     if (isNaN(dayNumber) || dayNumber < 1) {
-      return next(createError(400, 'Invalid day number'));
+      return next(createError('Invalid day number', 400));
     }
 
     try {
       const plan = await this.dietPlanService.getDietPlan(planId, userId);
       
       if (!plan) {
-        return next(createError(404, 'Diet plan not found'));
+        return next(createError('Diet plan not found', 404));
       }
 
-      // Update the specific day's meals
       const updatedMeals = plan.meals.map(dailyPlan => 
         dailyPlan.day === dayNumber 
           ? { ...dailyPlan, meals, lastModified: new Date() }
@@ -192,36 +191,36 @@ export class DietController {
         message: 'Day meals updated successfully'
       });
     } catch (error) {
-      next(createError(500, `Failed to update day meals: ${error}`));
+      next(createError(`Failed to update day meals: ${error}`, 500));
     }
   });
 
   substituteMeal = asyncHandler(async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     const userId = req.user!.uid;
-    const { planId, day } = req.params;
+    const planId = req.params.planId as string;
+    const day = req.params.day as string;
     const { mealType, newMeal } = req.body;
 
     if (!planId || !day || !mealType || !newMeal) {
-      return next(createError(400, 'Plan ID, day, meal type, and new meal are required'));
+      return next(createError('Plan ID, day, meal type, and new meal are required', 400));
     }
 
     const dayNumber = parseInt(day);
     if (isNaN(dayNumber) || dayNumber < 1) {
-      return next(createError(400, 'Invalid day number'));
+      return next(createError('Invalid day number', 400));
     }
 
     if (!['breakfast', 'lunch', 'dinner', 'snacks'].includes(mealType)) {
-      return next(createError(400, 'Invalid meal type'));
+      return next(createError('Invalid meal type', 400));
     }
 
     try {
       const plan = await this.dietPlanService.getDietPlan(planId, userId);
       
       if (!plan) {
-        return next(createError(404, 'Diet plan not found'));
+        return next(createError('Diet plan not found', 404));
       }
 
-      // Update the specific meal
       const updatedMeals = plan.meals.map(dailyPlan => {
         if (dailyPlan.day === dayNumber) {
           const updatedDayPlan = { ...dailyPlan };
@@ -245,7 +244,7 @@ export class DietController {
         message: 'Meal substituted successfully'
       });
     } catch (error) {
-      next(createError(500, `Failed to substitute meal: ${error}`));
+      next(createError(`Failed to substitute meal: ${error}`, 500));
     }
   });
 

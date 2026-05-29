@@ -604,7 +604,7 @@ export class DietPlanService {
             return false;
           }
           break;
-        case 'gluten-free':
+        case 'gluten_free':
           if (mealIngredients.some(ing => 
             ing.includes('wheat') || ing.includes('bread') || ing.includes('pasta') || 
             ing.includes('oats') || ing.includes('barley')
@@ -612,7 +612,7 @@ export class DietPlanService {
             return false;
           }
           break;
-        case 'dairy-free':
+        case 'dairy_free':
           if (mealIngredients.some(ing => 
             ing.includes('milk') || ing.includes('cheese') || ing.includes('yogurt') || 
             ing.includes('butter') || ing.includes('cream')
@@ -620,7 +620,7 @@ export class DietPlanService {
             return false;
           }
           break;
-        case 'nut-free':
+        case 'nut_free':
           if (mealIngredients.some(ing => 
             ing.includes('almond') || ing.includes('walnut') || ing.includes('peanut') || 
             ing.includes('cashew') || ing.includes('pecan')

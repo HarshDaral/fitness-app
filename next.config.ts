@@ -1,8 +1,6 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  // Add empty turbopack config to silence the warning
-  turbopack: {},
   webpack: (config, { isServer }) => {
     // Enable Web Workers support for client-side only
     if (!isServer) {

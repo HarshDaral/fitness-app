@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { WorkoutLogger } from '@/components/workouts/WorkoutLogger';
 import { WorkoutCalendar } from '@/components/workouts/WorkoutCalendar';
 import { WorkoutStats } from '@/components/workouts/WorkoutStats';
@@ -11,8 +11,6 @@ import { WorkoutPrograms } from '@/components/workouts/WorkoutPrograms';
 import { CameraWorkoutInterface } from '@/components/workouts/CameraWorkoutInterface';
 import { WorkoutOnboarding, UserWorkoutProfile } from '@/components/workouts/WorkoutOnboarding';
 import { WorkoutSession } from '@/types/workout';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Navigation } from '@/components/ui/Navigation';
 
 interface WorkoutProgram {
@@ -46,7 +44,6 @@ export default function WorkoutsPage() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [userProfile, setUserProfile] = useState<UserWorkoutProfile | null>(null);
   const [workoutHistory, setWorkoutHistory] = useState<WorkoutSession[]>([
-    // Sample data for demonstration
     {
       id: 'workout_1',
       userId: 'user_1',
@@ -65,7 +62,7 @@ export default function WorkoutsPage() {
           targetReps: 10
         }
       ],
-      startTime: new Date(2026, 1, 20), // Feb 20, 2026
+      startTime: new Date(2026, 1, 20),
       endTime: new Date(2026, 1, 20),
       duration: 45,
       totalVolume: 585,
@@ -105,7 +102,6 @@ export default function WorkoutsPage() {
   ]);
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
 
-  // Load user profile from localStorage
   useEffect(() => {
     const saved = localStorage.getItem('userWorkoutProfile');
     if (saved) {
@@ -115,7 +111,6 @@ export default function WorkoutsPage() {
     }
   }, []);
 
-  // Calculate real streak
   const calculateStreak = () => {
     if (workoutHistory.length === 0) return 0;
     
@@ -143,7 +138,6 @@ export default function WorkoutsPage() {
     return streak;
   };
 
-  // Calculate workouts this week
   const getWorkoutsThisWeek = () => {
     const now = new Date();
     const weekStart = new Date(now);
@@ -159,40 +153,38 @@ export default function WorkoutsPage() {
   const workoutsThisWeek = getWorkoutsThisWeek();
   const weeklyProgress = Math.min((workoutsThisWeek / weeklyGoal) * 100, 100);
 
-  // Generate personalized quick workouts based on user profile
   const getQuickWorkouts = () => {
     if (!userProfile) {
       return [
-        { id: 1, name: 'Full Body Blast', duration: '45min', exercises: 8, icon: '💪', color: 'blue' },
-        { id: 2, name: 'Upper Body Focus', duration: '35min', exercises: 6, icon: '🏋️', color: 'green' },
-        { id: 3, name: 'Leg Day', duration: '40min', exercises: 7, icon: '🦵', color: 'purple' },
-        { id: 4, name: 'Core & Cardio', duration: '30min', exercises: 5, icon: '🔥', color: 'red' },
+        { id: 1, name: 'Full Body Strength', duration: '60min', exercises: 7, icon: '💪', gradient: 'from-blue-500 to-blue-600' },
+        { id: 2, name: 'Cardio & Strength', duration: '60min', exercises: 6, icon: '🏃', gradient: 'from-green-500 to-emerald-600' },
+        { id: 3, name: 'Core & Balance', duration: '60min', exercises: 6, icon: '🧘', gradient: 'from-purple-500 to-purple-600' },
+        { id: 4, name: 'Flexibility Flow', duration: '60min', exercises: 5, icon: '🤸', gradient: 'from-pink-500 to-rose-600' },
       ];
     }
 
     const duration = `${userProfile.sessionDuration}min`;
-    const level = userProfile.fitnessLevel;
     
     if (userProfile.goal === 'lose_weight') {
       return [
-        { id: 1, name: 'HIIT Cardio Burn', duration, exercises: 6, icon: '🔥', color: 'red' },
-        { id: 2, name: 'Full Body Circuit', duration, exercises: 8, icon: '💪', color: 'orange' },
-        { id: 3, name: 'Cardio & Core', duration, exercises: 7, icon: '🏃', color: 'yellow' },
-        { id: 4, name: 'Fat Burning Mix', duration, exercises: 6, icon: '⚡', color: 'red' },
+        { id: 1, name: 'HIIT Cardio Burn', duration, exercises: 6, icon: '🔥', gradient: 'from-red-500 to-orange-600' },
+        { id: 2, name: 'Full Body Circuit', duration, exercises: 8, icon: '💪', gradient: 'from-orange-500 to-amber-600' },
+        { id: 3, name: 'Cardio & Core', duration, exercises: 7, icon: '🏃', gradient: 'from-yellow-500 to-orange-600' },
+        { id: 4, name: 'Fat Burning Mix', duration, exercises: 6, icon: '⚡', gradient: 'from-red-500 to-pink-600' },
       ];
     } else if (userProfile.goal === 'build_muscle') {
       return [
-        { id: 1, name: 'Push Day', duration, exercises: 6, icon: '💪', color: 'blue' },
-        { id: 2, name: 'Pull Day', duration, exercises: 6, icon: '🏋️', color: 'green' },
-        { id: 3, name: 'Leg Day', duration, exercises: 7, icon: '🦵', color: 'purple' },
-        { id: 4, name: 'Arms & Shoulders', duration, exercises: 8, icon: '💪', color: 'indigo' },
+        { id: 1, name: 'Push Day', duration, exercises: 6, icon: '💪', gradient: 'from-blue-500 to-indigo-600' },
+        { id: 2, name: 'Pull Day', duration, exercises: 6, icon: '🏋️', gradient: 'from-green-500 to-teal-600' },
+        { id: 3, name: 'Leg Day', duration, exercises: 7, icon: '🦵', gradient: 'from-purple-500 to-violet-600' },
+        { id: 4, name: 'Arms & Shoulders', duration, exercises: 8, icon: '💪', gradient: 'from-indigo-500 to-blue-600' },
       ];
     } else {
       return [
-        { id: 1, name: 'Full Body Strength', duration, exercises: 7, icon: '💪', color: 'blue' },
-        { id: 2, name: 'Cardio & Strength', duration, exercises: 6, icon: '🏃', color: 'green' },
-        { id: 3, name: 'Core & Balance', duration, exercises: 6, icon: '🧘', color: 'purple' },
-        { id: 4, name: 'Flexibility & Mobility', duration, exercises: 5, icon: '🤸', color: 'pink' },
+        { id: 1, name: 'Full Body Strength', duration, exercises: 7, icon: '💪', gradient: 'from-blue-500 to-cyan-600' },
+        { id: 2, name: 'Cardio & Strength', duration, exercises: 6, icon: '🏃', gradient: 'from-green-500 to-emerald-600' },
+        { id: 3, name: 'Core & Balance', duration, exercises: 6, icon: '🧘', gradient: 'from-purple-500 to-fuchsia-600' },
+        { id: 4, name: 'Flexibility & Mobility', duration, exercises: 5, icon: '🤸', gradient: 'from-pink-500 to-rose-600' },
       ];
     }
   };
@@ -242,62 +234,108 @@ export default function WorkoutsPage() {
         <Navigation />
         
         {workoutMode === 'selection' && (
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div className="text-center mb-8">
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-                Choose Your Workout Mode
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center mb-12"
+            >
+              <h1 className="text-4xl font-bold gradient-text mb-4">
+                Choose Your Training Mode
               </h1>
-              <p className="text-gray-600 dark:text-gray-400">
-                Select how you'd like to track your workout today
+              <p className="text-xl text-gray-600 dark:text-gray-400">
+                Select how you want to train today
               </p>
-            </div>
+            </motion.div>
 
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Manual Logging Mode */}
-              <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-blue-500"
-                    onClick={() => handleSelectWorkoutMode('manual')}>
+            <div className="grid md:grid-cols-2 gap-8">
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 }}
+                onClick={() => handleSelectWorkoutMode('manual')}
+                className="glass-card p-8 cursor-pointer hover:scale-105 transition-all duration-300 group"
+              >
                 <div className="text-center">
-                  <div className="text-4xl mb-4">📝</div>
-                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                  <motion.div 
+                    className="text-6xl mb-6"
+                    whileHover={{ scale: 1.1, rotate: 5 }}
+                  >
+                    📝
+                  </motion.div>
+                  <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
                     Manual Logging
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400 mb-4">
-                    Track your sets, reps, and weights manually. Perfect for gym workouts with equipment.
+                  <p className="text-gray-600 dark:text-gray-400 mb-6">
+                    Traditional workout tracking with full control over every detail
                   </p>
-                  <ul className="text-sm text-gray-500 dark:text-gray-400 space-y-1">
-                    <li>• Log exercises, sets, and reps</li>
-                    <li>• Track weights and rest times</li>
-                    <li>• Build custom routines</li>
-                    <li>• Works with any equipment</li>
-                  </ul>
+                  <div className="space-y-3 text-left">
+                    <div className="flex items-center space-x-3 text-gray-700 dark:text-gray-300">
+                      <span className="text-primary">✓</span>
+                      <span>Track sets, reps & weights</span>
+                    </div>
+                    <div className="flex items-center space-x-3 text-gray-700 dark:text-gray-300">
+                      <span className="text-primary">✓</span>
+                      <span>Build custom routines</span>
+                    </div>
+                    <div className="flex items-center space-x-3 text-gray-700 dark:text-gray-300">
+                      <span className="text-primary">✓</span>
+                      <span>Works with any equipment</span>
+                    </div>
+                  </div>
                 </div>
-              </Card>
+              </motion.div>
 
-              {/* AI Camera Mode */}
-              <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-green-500"
-                    onClick={() => handleSelectWorkoutMode('camera')}>
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.2 }}
+                onClick={() => handleSelectWorkoutMode('camera')}
+                className="glass-card p-8 cursor-pointer hover:scale-105 transition-all duration-300 group relative overflow-hidden"
+              >
+                <div className="absolute top-4 right-4">
+                  <span className="bg-gradient-to-r from-primary to-secondary text-white text-xs px-3 py-1 rounded-full font-medium">
+                    AI Powered
+                  </span>
+                </div>
                 <div className="text-center">
-                  <div className="text-4xl mb-4">📹</div>
-                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                  <motion.div 
+                    className="text-6xl mb-6"
+                    whileHover={{ scale: 1.1, rotate: -5 }}
+                  >
+                    📹
+                  </motion.div>
+                  <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
                     AI Camera Trainer
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400 mb-4">
-                    Use your camera for real-time form analysis and rep counting with AI coaching.
+                  <p className="text-gray-600 dark:text-gray-400 mb-6">
+                    Real-time form analysis and coaching powered by AI
                   </p>
-                  <ul className="text-sm text-gray-500 dark:text-gray-400 space-y-1">
-                    <li>• Real-time pose detection</li>
-                    <li>• Automatic rep counting</li>
-                    <li>• Form feedback & scoring</li>
-                    <li>• Voice coaching guidance</li>
-                  </ul>
+                  <div className="space-y-3 text-left">
+                    <div className="flex items-center space-x-3 text-gray-700 dark:text-gray-300">
+                      <span className="text-primary">✓</span>
+                      <span>Real-time pose detection</span>
+                    </div>
+                    <div className="flex items-center space-x-3 text-gray-700 dark:text-gray-300">
+                      <span className="text-primary">✓</span>
+                      <span>Automatic rep counting</span>
+                    </div>
+                    <div className="flex items-center space-x-3 text-gray-700 dark:text-gray-300">
+                      <span className="text-primary">✓</span>
+                      <span>Form feedback & scoring</span>
+                    </div>
+                  </div>
                 </div>
-              </Card>
+              </motion.div>
             </div>
 
             <div className="text-center mt-8">
-              <Button variant="secondary" onClick={handleCancelWorkout}>
+              <button
+                onClick={handleCancelWorkout}
+                className="btn-secondary px-8 py-3"
+              >
                 Cancel
-              </Button>
+              </button>
             </div>
           </div>
         )}
@@ -313,15 +351,15 @@ export default function WorkoutsPage() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div className="mb-6">
               <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-3xl font-bold gradient-text">
                   AI Camera Trainer
                 </h1>
-                <Button variant="secondary" onClick={handleCancelWorkout}>
+                <button onClick={handleCancelWorkout} className="btn-secondary">
                   End Session
-                </Button>
+                </button>
               </div>
               <p className="text-gray-600 dark:text-gray-400 mt-2">
-                Position yourself in front of the camera and start exercising. The AI will track your form and count reps automatically.
+                Position yourself in front of the camera. AI will track your form and count reps automatically.
               </p>
             </div>
             
@@ -352,171 +390,219 @@ export default function WorkoutsPage() {
       )}
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Hero Section with Quick Stats */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-6">
+        {/* Hero Section */}
+        <motion.div 
+          className="mb-12"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <div className="flex items-center justify-between mb-8">
             <div>
-              <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
-                Your Workouts
+              <h1 className="text-5xl font-bold gradient-text mb-3">
+                Train
               </h1>
-              <p className="text-gray-600 dark:text-gray-400">
-                {userProfile ? `${userProfile.fitnessLevel.charAt(0).toUpperCase() + userProfile.fitnessLevel.slice(1)} • Goal: ${userProfile.goal.replace('_', ' ')}` : 'Track, analyze, and improve your fitness journey'}
+              <p className="text-xl text-gray-600 dark:text-gray-400">
+                {userProfile ? `${userProfile.fitnessLevel.charAt(0).toUpperCase() + userProfile.fitnessLevel.slice(1)} • ${userProfile.goal.replace('_', ' ')}` : 'Your transformation starts here'}
               </p>
             </div>
-            <div className="flex gap-3">
+            <div className="flex gap-4">
               {userProfile && (
-                <Button variant="secondary" onClick={() => setShowOnboarding(true)}>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setShowOnboarding(true)}
+                  className="btn-secondary px-6 py-3"
+                >
                   ⚙️ Edit Goals
-                </Button>
+                </motion.button>
               )}
-              <Button variant="primary" onClick={handleStartWorkout} className="px-8 py-4 text-lg">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={handleStartWorkout}
+                className="btn-primary px-8 py-4 text-lg font-semibold"
+              >
                 <span className="mr-2">🚀</span>
-                <span>Start Workout</span>
-              </Button>
+                <span>Start Training</span>
+              </motion.button>
             </div>
           </div>
 
-          {/* Quick Stats Dashboard */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <Card className="p-6 bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+          {/* Stats Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="glass-card p-6 bg-gradient-to-br from-blue-500/10 to-blue-600/10 border-2 border-blue-500/20"
+            >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-blue-100 text-sm mb-1">Total Workouts</p>
-                  <p className="text-3xl font-bold">{totalWorkouts}</p>
-                  <p className="text-blue-100 text-xs mt-1">All time</p>
+                  <p className="text-blue-600 dark:text-blue-400 text-sm font-medium mb-1">Total Workouts</p>
+                  <p className="text-4xl font-bold text-gray-900 dark:text-white">{totalWorkouts}</p>
+                  <p className="text-gray-500 dark:text-gray-400 text-xs mt-1">All time</p>
                 </div>
-                <div className="text-4xl opacity-80">💪</div>
+                <div className="text-5xl opacity-80">💪</div>
               </div>
-            </Card>
+            </motion.div>
 
-            <Card className="p-6 bg-gradient-to-br from-green-500 to-green-600 text-white">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="glass-card p-6 bg-gradient-to-br from-green-500/10 to-green-600/10 border-2 border-green-500/20"
+            >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-green-100 text-sm mb-1">Current Streak</p>
-                  <p className="text-3xl font-bold">{currentStreak} days</p>
-                  <p className="text-green-100 text-xs mt-1">Keep it up!</p>
+                  <p className="text-green-600 dark:text-green-400 text-sm font-medium mb-1">Current Streak</p>
+                  <p className="text-4xl font-bold text-gray-900 dark:text-white">{currentStreak} days</p>
+                  <p className="text-gray-500 dark:text-gray-400 text-xs mt-1">Keep it up!</p>
                 </div>
-                <div className="text-4xl opacity-80">🔥</div>
+                <div className="text-5xl opacity-80">🔥</div>
               </div>
-            </Card>
+            </motion.div>
 
-            <Card className="p-6 bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="glass-card p-6 bg-gradient-to-br from-purple-500/10 to-purple-600/10 border-2 border-purple-500/20"
+            >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-purple-100 text-sm mb-1">Weekly Goal</p>
-                  <p className="text-3xl font-bold">{workoutsThisWeek}/{weeklyGoal}</p>
-                  <p className="text-purple-100 text-xs mt-1">This week</p>
+                  <p className="text-purple-600 dark:text-purple-400 text-sm font-medium mb-1">Weekly Goal</p>
+                  <p className="text-4xl font-bold text-gray-900 dark:text-white">{workoutsThisWeek}/{weeklyGoal}</p>
+                  <p className="text-gray-500 dark:text-gray-400 text-xs mt-1">This week</p>
                 </div>
-                <div className="text-4xl opacity-80">🎯</div>
+                <div className="text-5xl opacity-80">🎯</div>
               </div>
-            </Card>
+            </motion.div>
 
-            <Card className="p-6 bg-gradient-to-br from-orange-500 to-orange-600 text-white">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="glass-card p-6 bg-gradient-to-br from-orange-500/10 to-orange-600/10 border-2 border-orange-500/20"
+            >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-orange-100 text-sm mb-1">Progress</p>
-                  <p className="text-3xl font-bold">{Math.round(weeklyProgress)}%</p>
-                  <p className="text-orange-100 text-xs mt-1">Weekly target</p>
+                  <p className="text-orange-600 dark:text-orange-400 text-sm font-medium mb-1">Progress</p>
+                  <p className="text-4xl font-bold text-gray-900 dark:text-white">{Math.round(weeklyProgress)}%</p>
+                  <p className="text-gray-500 dark:text-gray-400 text-xs mt-1">Weekly target</p>
                 </div>
-                <div className="text-4xl opacity-80">📈</div>
+                <div className="text-5xl opacity-80">📈</div>
               </div>
-            </Card>
+            </motion.div>
           </div>
 
-          {/* Quick Start Templates */}
-          <Card className="p-6 mb-6">
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+          {/* Quick Start Workouts */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="glass-card p-8"
+          >
+            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
               Quick Start Workouts
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {quickWorkouts.map((workout) => (
-                <button
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              {quickWorkouts.map((workout, index) => (
+                <motion.button
                   key={workout.id}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.6 + index * 0.1 }}
+                  whileHover={{ scale: 1.05, y: -5 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={handleStartWorkout}
-                  className={`p-4 rounded-lg border-2 border-${workout.color}-200 dark:border-${workout.color}-800 hover:border-${workout.color}-500 transition-all hover:shadow-lg bg-${workout.color}-50 dark:bg-${workout.color}-900/20 text-left`}
+                  className={`glass-card p-6 bg-gradient-to-br ${workout.gradient} text-white text-left hover:shadow-xl transition-all`}
                 >
-                  <div className="text-3xl mb-2">{workout.icon}</div>
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-1">
+                  <div className="text-4xl mb-4">{workout.icon}</div>
+                  <h4 className="font-bold text-lg mb-2">
                     {workout.name}
                   </h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                  <p className="text-sm text-white/80">
                     {workout.duration} • {workout.exercises} exercises
                   </p>
-                </button>
+                </motion.button>
               ))}
             </div>
-          </Card>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex space-x-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
+        <div className="flex items-center justify-center mb-8">
+          <div className="glass-card p-2 inline-flex space-x-2">
             {tabs.map((tab) => (
-              <button
+              <motion.button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 className={`
-                  flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all
+                  flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-medium transition-all
                   ${activeTab === tab.id
-                    ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-lg'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }
                 `}
               >
-                <span>{tab.icon}</span>
+                <span className="text-lg">{tab.icon}</span>
                 <span className="hidden sm:inline">{tab.name}</span>
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
 
         {/* Tab Content */}
-        <motion.div
-          key={activeTab}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          {activeTab === 'calendar' && (
-            <WorkoutCalendar
-              workouts={workoutHistory}
-              onDateSelect={setSelectedDate}
-              selectedDate={selectedDate}
-            />
-          )}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3 }}
+          >
+            {activeTab === 'calendar' && (
+              <WorkoutCalendar
+                workouts={workoutHistory}
+                onDateSelect={setSelectedDate}
+                selectedDate={selectedDate}
+              />
+            )}
 
-          {activeTab === 'routines' && (
-            <WorkoutRoutines
-              onStartRoutine={(routine) => {
-                console.log('Starting routine:', routine);
-                handleStartWorkout();
-              }}
-            />
-          )}
+            {activeTab === 'routines' && (
+              <WorkoutRoutines
+                onStartRoutine={(routine) => {
+                  console.log('Starting routine:', routine);
+                  handleStartWorkout();
+                }}
+              />
+            )}
 
-          {activeTab === 'programs' && (
-            <WorkoutPrograms
-              onSelectProgram={(program: WorkoutProgram) => {
-                console.log('Selected program:', program);
-                // Handle program selection
-              }}
-            />
-          )}
+            {activeTab === 'programs' && (
+              <WorkoutPrograms
+                onSelectProgram={(program: WorkoutProgram) => {
+                  console.log('Selected program:', program);
+                }}
+              />
+            )}
 
-          {activeTab === 'statistics' && (
-            <WorkoutStats
-              workouts={workoutHistory}
-              selectedDate={selectedDate}
-            />
-          )}
+            {activeTab === 'statistics' && (
+              <WorkoutStats
+                workouts={workoutHistory}
+                selectedDate={selectedDate}
+              />
+            )}
 
-          {activeTab === 'measurements' && (
-            <MeasurementsTracker
-              measurements={measurements}
-              onAddMeasurement={handleAddMeasurement}
-            />
-          )}
-        </motion.div>
+            {activeTab === 'measurements' && (
+              <MeasurementsTracker
+                measurements={measurements}
+                onAddMeasurement={handleAddMeasurement}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
